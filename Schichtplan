@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Schichtplan</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f2f2;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 {
+      margin-bottom: 20px;
+    }
+    .card {
+      background: white;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 12px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      width: 320px;
+    }
+    .card p {
+      margin: 5px 0;
+    }
+    input, button {
+      padding: 8px;
+      margin: 5px 0;
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    button {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    .container {
+      width: 100%;
+      max-width: 360px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Schichtplan</h1>
+
+  <div class="container">
+    <div class="card">
+      <h2>Neue Schicht erstellen</h2>
+      <input type="date" id="date" />
+      <input type="text" id="time" placeholder="Uhrzeit (z.B. 8–12 Uhr)" />
+      <input type="text" id="role" placeholder="Rolle / Aufgabe" />
+      <button onclick="addShift()">Schicht hinzufügen</button>
+    </div>
+
+    <div class="card">
+      <h2>Dein Name</h2>
+      <input type="text" id="name" placeholder="Vorname" />
+    </div>
+
+    <div id="shiftList"></div>
+  </div>
+
+  <script>
+    let shifts = JSON.parse(localStorage.getItem("shifts") || "[]");
+    const shiftList = document.getElementById("shiftList");
+
+    function saveShifts() {
+      localStorage.setItem("shifts", JSON.stringify(shifts));
+    }
+
+    function renderShifts() {
+      shiftList.innerHTML = "";
+      if (shifts.length === 0) {
+        shiftList.innerHTML = "<p style='text-align:center;color:gray;'>Noch keine Schichten eingetragen.</p>";
+        return;
+      }
+      shifts.forEach((shift, index) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <p><strong>Datum:</strong> ${shift.date}</p>
+          <p><strong>Zeit:</strong> ${shift.time}</p>
+          <p><strong>Aufgabe:</strong> ${shift.role}</p>
+          <p><strong>Besetzt von:</strong> ${shift.person || "Noch frei"}</p>
+          ${
+            shift.person
+              ? ""
+              : `<button onclick="signUp(${index})">Eintragen</button>`
+          }
+        `;
+        shiftList.appendChild(card);
+      });
+    }
+
+    function addShift() {
+      const date = document.getElementById("date").value;
+      const time = document.getElementById("time").value;
+      const role = document.getElementById("role").value;
+      if (!date || !time || !role) return alert("Bitte alle Felder ausfüllen!");
+
+      shifts.push({ date, time, role, person: "" });
+      saveShifts();
+      renderShifts();
+
+      document.getElementById("date").value = "";
+      document.getElementById("time").value = "";
+      document.getElementById("role").value = "";
+    }
+
+    function signUp(index) {
+      const name = document.getElementById("name").value.trim();
+      if (!name) return alert("Bitte gib deinen Namen ein!");
+      if (shifts[index].person) return alert("Diese Schicht ist schon besetzt!");
+      shifts[index].person = name;
+      saveShifts();
+      renderShifts();
+    }
+
+    renderShifts();
+  </script>
+</body>
+</html>
